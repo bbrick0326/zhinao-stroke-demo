@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-TW" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+<meta charset="UTF-8">
+<title></title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Microsoft JhengHei','微軟正黑體',sans-serif;
+  background:#3a3a3a;
+  display:flex;flex-direction:column;align-items:center;
+  min-height:100vh;padding:12px;gap:12px;font-size:13px;
+}
+.flow-label{
+  color:#fff;font-size:13px;text-align:center;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+  border-radius:6px;padding:6px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+}
+.flow-label .arrow{color:#5ac8ff;font-size:16px;}
+
+/* ═══ STK10000 window ═══ */
+.win{width:1000px;background:#fce8e0;border:2px solid #c8a090;box-shadow:3px 3px 12px rgba(0,0,0,.5);}
+.titlebar{background:#1a4a9a;color:#fff;font-size:12px;padding:4px 8px;display:flex;justify-content:space-between;align-items:center;}
+.titlebar .tb span{display:inline-block;width:14px;text-align:center;cursor:pointer;}
+
+/* menu strip */
+.menu-strip{background:#fce8e0;padding:3px 8px;display:flex;gap:14px;font-size:12px;color:#1a3a8a;border-bottom:1px solid #d8b0a0;}
+.menu-strip span{cursor:pointer;}
+
+/* sched trigger bar */
+.sched-bar{
+  background:linear-gradient(90deg,#0e6e4a,#1a9a6e);color:#fff;
+  padding:6px 12px;display:flex;align-items:center;gap:12px;font-size:12px;border-bottom:2px solid #c89060;
+}
+.sched-bar .si{font-size:15px;}
+.sched-bar .sm{font-weight:bold;font-size:13px;}
+.sched-bar .stag{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:3px;padding:2px 8px;font-size:11px;}
+.sched-bar .slive{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;}
+.slive .dot{width:8px;height:8px;border-radius:50%;background:#aaffcc;animation:lp 1s infinite;}
+@keyframes lp{0%,100%{box-shadow:0 0 0 0 rgba(170,255,200,.7)}50%{box-shadow:0 0 0 5px rgba(170,255,200,0)}}
+
+/* patient bar */
+.pid-bar{background:#fce8e0;padding:4px 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #d8b0a0;}
+.pid-num{color:#cc6600;font-size:16px;font-weight:bold;}
+.pid-name{color:#cc0000;font-size:16px;font-weight:bold;}
+.pid-bar .pbtn{background:#e0e0e0;border:1px outset #fff;padding:2px 12px;font-size:12px;cursor:pointer;margin-left:4px;}
+.pid-bar .spacer{flex:1;}
+
+/* station table */
+.station{background:#fff;border-bottom:2px solid #c8a090;font-size:11px;}
+.station table{width:100%;border-collapse:collapse;}
+.station th{background:#e8e8e8;border:1px solid #bbb;padding:2px 5px;color:#000;white-space:nowrap;}
+.station td{border:1px solid #eee;padding:2px 6px;white-space:nowrap;}
+
+/* main body: left menu + content */
+.main{display:grid;grid-template-columns:148px 1fr;min-height:420px;}
+.left-menu{background:#fff;border-right:2px solid #d8b0a0;padding:8px 6px;display:flex;flex-direction:column;gap:9px;}
+.lm-item{
+  color:#0a3a8a;font-size:13px;font-weight:bold;cursor:pointer;
+  padding:2px 4px;position:relative;
+}
+.lm-item:hover{text-decoration:underline;}
+.lm-item.red{color:#cc2020;}
+.lm-item.active{color:#cc6600;text-decoration:underline;}
+/* 生活型態 highlighted new item */
+.lm-item.lsm{background:#fff3a0;color:#aa6600;border:1px solid #e0a000;border-radius:3px;white-space:nowrap;font-size:12px;padding:3px 3px;}
+.lm-badge{
+  position:absolute;top:1px;right:2px;width:9px;height:9px;background:#ff6600;border-radius:50%;border:1px solid #fff;display:none;
+}
+.lm-badge.on{display:block;animation:bp .8s infinite;}
+@keyframes bp{0%,100%{box-shadow:0 0 0 0 rgba(255,100,0,.7)}50%{box-shadow:0 0 0 4px rgba(255,100,0,0)}}
+
+/* content area */
+.content{background:#fce8e0;position:relative;overflow:hidden;}
+
+/* default risk-factor view */
+.rf-view{padding:10px;}
+.rf-title{background:#5a7ac0;color:#fff;font-weight:bold;font-size:13px;padding:3px 10px;margin-bottom:8px;}
+.rf-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;}
+.rf-chk{display:flex;align-items:center;gap:5px;font-size:12px;background:#f8d0d8;padding:3px 8px;border-radius:2px;color:#000080;}
+.rf-chk input{width:13px;height:13px;}
+
+/* LSM view */
+.lsm-view{display:none;flex-direction:column;height:100%;}
+.lsm-view.show{display:flex;}
+.lsm-ai-bar{background:#fff8e1;border-bottom:2px solid #e08800;padding:7px 12px;display:flex;align-items:center;gap:10px;}
+.lsm-ai-bar .lai{flex:1;font-size:12px;color:#7a4000;font-weight:bold;}
+.lsm-src{background:#eef6ff;border-bottom:1px solid #cce;padding:5px 12px;font-size:11px;color:#335;}
+.lsm-content{flex:1;overflow-y:auto;padding:12px 16px;background:#fff;}
+.lsm-pt-info{background:#f4f8ff;border:1px solid #ccd8ee;border-radius:5px;padding:8px 10px;font-size:11.5px;color:#234;margin-bottom:12px;line-height:1.6;}
+
+.lsm-section{margin-bottom:14px;}
+.lsm-sec-head{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold;color:#1a5a9a;border-bottom:2px solid #1a5a9a;padding-bottom:3px;margin-bottom:6px;}
+.lsm-sec-head .emo{font-size:18px;}
+.lsm-sub{font-size:12.5px;font-weight:bold;color:#a06000;margin:6px 0 3px;}
+.lsm-text{font-size:12px;color:#333;line-height:1.7;}
+.lsm-text ul{margin:3px 0 3px 18px;}
+.lsm-text li{margin-bottom:2px;}
+.lsm-tip{background:#fff8e0;border-left:3px solid #e0b000;padding:3px 8px;font-size:11.5px;color:#705000;margin:3px 0;}
+
+/* approve footer */
+.lsm-foot{background:#fce8e0;border-top:2px solid #c8a090;padding:8px 12px;display:flex;align-items:center;gap:8px;}
+.lsm-foot .note{flex:1;font-size:11px;color:#885500;}
+.cm-btn{background:#e0e0e0;border:2px outset #fff;padding:5px 16px;font-size:13px;cursor:pointer;font-family:inherit;}
+.cm-btn.edit{background:#f0f0f0;}
+.cm-btn.approve{background:#1a8a4a;color:#fff;border-color:#3aaa66;font-weight:bold;}
+
+/* ═══ Publish animation overlay ═══ */
+#pub-overlay{display:none;position:fixed;inset:0;z-index:200;align-items:center;justify-content:center;}
+#pub-overlay.show{display:flex;}
+.pub-bk{position:absolute;inset:0;background:rgba(0,10,20,.6);backdrop-filter:blur(2px);}
+.pub-modal{position:relative;z-index:1;background:rgba(8,30,40,.94);border:2px solid #1a9a7a;border-radius:12px;width:440px;padding:26px 30px;color:#fff;text-align:center;box-shadow:0 0 50px rgba(30,180,140,.5);}
+.pub-logo{font-size:40px;margin-bottom:12px;}
+.pub-title{font-size:16px;font-weight:bold;margin-bottom:18px;}
+.pub-steps{text-align:left;margin-bottom:16px;}
+.pub-step{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px;color:#88bbaa;opacity:0;transition:.3s;}
+.pub-step.done{color:#66ee99;opacity:1;}
+.pub-step.active{color:#aaffdd;opacity:1;}
+.pub-step .pd{width:8px;height:8px;border-radius:50%;background:#2a5a4a;flex-shrink:0;}
+.pub-step.done .pd{background:#44cc77;}
+.pub-step.active .pd{background:#55ddaa;animation:pp .6s infinite;}
+@keyframes pp{0%,100%{box-shadow:0 0 0 0 rgba(85,221,170,.6)}50%{box-shadow:0 0 0 5px rgba(85,221,170,0)}}
+.pub-step .pck{width:14px;font-size:14px;}
+.pub-bar-wrap{background:rgba(255,255,255,.1);border-radius:100px;height:6px;overflow:hidden;margin-bottom:8px;}
+.pub-bar{height:100%;width:0;background:linear-gradient(90deg,#1a9a7a,#55ddaa);border-radius:100px;transition:width .3s;}
+
+/* ═══ Phone (奇醫管家) ═══ */
+.phone-wrap{display:none;flex-direction:column;align-items:center;gap:8px;}
+.phone-wrap.show{display:flex;animation:pfade .5s ease;}
+@keyframes pfade{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.phone{width:300px;background:#cfe3f0;border:8px solid #1a1a1a;border-radius:28px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.6);}
+.ph-top{background:#fbe6cf;padding:10px 12px;display:flex;align-items:center;gap:8px;}
+.ph-back{font-size:16px;color:#666;}
+.ph-shield{color:#3a7ad0;font-size:14px;}
+.ph-name{font-weight:bold;font-size:15px;color:#222;}
+.ph-sub{font-size:10px;color:#cc3333;}
+.ph-body{background:linear-gradient(160deg,#e8eef5,#dde8f0);min-height:380px;padding:14px 12px;position:relative;}
+.ph-time{text-align:center;font-size:10px;color:#888;margin:6px 0;}
+.ph-card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 2px 6px rgba(0,0,0,.12);margin-bottom:8px;}
+.ph-card-title{font-size:14px;font-weight:bold;color:#222;margin-bottom:8px;white-space:nowrap;}
+.ph-card-hr{border:none;border-top:1px solid #eee;margin:8px 0;}
+.ph-card-text{font-size:12.5px;color:#333;line-height:1.6;}
+.ph-pdf{display:flex;align-items:center;gap:8px;background:#f4f8ff;border:1px solid #cce;border-radius:6px;padding:8px;margin-top:8px;cursor:pointer;}
+.ph-pdf .pdf-ico{font-size:24px;}
+.ph-pdf .pdf-info{flex:1;}
+.ph-pdf .pdf-name{font-size:12px;font-weight:bold;color:#1a5a9a;}
+.ph-pdf .pdf-size{font-size:10px;color:#888;}
+.ph-card-btn{text-align:center;color:#3a7ad0;font-size:13px;font-weight:bold;padding:8px 0 0;border-top:1px solid #eee;margin-top:8px;cursor:pointer;}
+.ph-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#cfe0ee;margin-top:8px;}
+.ph-mi{background:#eaf2f8;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#3a6a8a;}
+.ph-mi .mico{font-size:22px;}
+
+/* toast */
+#toast{display:none;position:fixed;bottom:24px;right:24px;background:#1a5a30;color:#fff;border:2px solid #44aa66;border-radius:8px;padding:12px 18px;font-size:13px;z-index:300;box-shadow:0 4px 16px rgba(0,0,0,.4);}
+#toast.show{display:block;animation:tin .3s;}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor msdt:dt="string">&#31070;&#32147;&#20839;&#31185;_&#21570;&#20896;&#23291;</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor>
+<mso:Order msdt:dt="string">30800.0000000000</mso:Order>
+<mso:_activity msdt:dt="string">{&quot;FileActivityType&quot;:&quot;9&quot;,&quot;FileActivityTimeStamp&quot;:&quot;2026-06-14T07:38:58.440Z&quot;,&quot;FileActivityUsersOnPage&quot;:[{&quot;DisplayName&quot;:&quot;&#31070;&#32147;&#20839;&#31185;_&#21570;&#20896;&#23291;&quot;,&quot;Id&quot;:&quot;a808h8@chimei.org.tw&quot;},{&quot;DisplayName&quot;:&quot;&#31070;&#32147;&#20839;&#31185;_&#26519;&#20896;&#23439;&quot;,&quot;Id&quot;:&quot;a81005@chimei.org.tw&quot;}],&quot;FileActivityNavigationId&quot;:null}</mso:_activity>
+<mso:_ExtendedDescription msdt:dt="string"></mso:_ExtendedDescription>
+<mso:SharedWithUsers msdt:dt="string"></mso:SharedWithUsers>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author msdt:dt="string">&#31070;&#32147;&#20839;&#31185;_&#21570;&#20896;&#23291;</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author>
+<mso:ComplianceAssetId msdt:dt="string"></mso:ComplianceAssetId>
+<mso:TriggerFlowInfo msdt:dt="string"></mso:TriggerFlowInfo>
+<mso:ContentTypeId msdt:dt="string">0x0101008B4F622D6CC3FD41A5AECD3863273FFB</mso:ContentTypeId>
+<mso:_SourceUrl msdt:dt="string"></mso:_SourceUrl>
+<mso:_SharedFileIndex msdt:dt="string"></mso:_SharedFileIndex>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+
+<div class="flow-label">
+  <span>⏰ 住院期自動觸發</span><span class="arrow">→</span>
+  <span>🧠 智腦先風生成 LSM</span><span class="arrow">→</span>
+  <span>👩‍⚕️ 個管師核准</span><span class="arrow">→</span>
+  <span>📄 產生 PDF</span><span class="arrow">→</span>
+  <span>📱 推播奇醫管家</span>
+</div>
+
+<!-- ═══ STK10000 個管畫面 ═══ -->
+<div class="win">
+  <div class="titlebar">
+    <span>STK10000 腦中風個案管理(V1.0.841) [系統維護：鄭雅文(52045)] [登錄者：10-呂冠嫻]</span>
+    <span class="tb"><span>─</span><span>□</span><span>✕</span></span>
+  </div>
+  <div class="menu-strip">
+    <span>病歷彙總</span><span>入院</span><span>出院</span><span>Image</span><span>頸超</span><span>護理處置</span><span>檢驗檢查</span><span>中風照護指標登錄表</span><span>AF病患搜尋</span><span>A+個管師</span><span>團隊溝通平台</span>
+  </div>
+
+  <!-- 排程觸發列 -->
+  <div class="sched-bar">
+    <span class="si">⏰</span>
+    <span class="sm">生活型態建議模組 · 自動觸發</span>
+    <span class="stag">住院期觸發</span>
+    <span class="stag">中風後 1 / 3 / 6 個月追蹤自動排程</span>
+    <span class="stag">資料皆去識別化</span>
+    <span class="slive"><span class="dot"></span> 本筆已生成 · 待個管師核准</span>
+  </div>
+
+  <!-- patient bar -->
+  <div class="pid-bar">
+    <span class="pid-num">T0000003</span>
+    <span class="pid-name">測試病人03</span>
+    <span class="spacer"></span>
+    <button class="pbtn">儲存</button>
+    <button class="pbtn">離開</button>
+    <button class="pbtn">放大</button>
+  </div>
+
+  <!-- station table -->
+  <div class="station">
+    <table>
+      <thead><tr><th>護理站</th><th>床號</th><th>姓名</th><th>病歷號</th><th>主治醫師</th><th>住院日</th><th>主診斷</th><th>出院日</th><th>來源別</th><th>納入時間</th><th>個管更新者</th><th>更新時間</th></tr></thead>
+      <tbody>
+        <tr><td>6A 護理站</td><td>6076B</td><td>測試病人03</td><td>T0000003</td><td>—</td><td>2026/05/30</td><td>I6789</td><td>—</td><td>住院</td><td>2026/05/31</td><td>B00533</td><td>2026/06/14</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- main -->
+  <div class="main">
+    <!-- left menu -->
+    <div class="left-menu">
+      <div class="lm-item active" onclick="showRF()">基本資料 // 危險因子</div>
+      <div class="lm-item red" onclick="showRF()">急診資料</div>
+      <div class="lm-item" onclick="showRF()">診斷</div>
+      <div class="lm-item" onclick="showRF()">NIHSS // 病史 // S/S</div>
+      <div class="lm-item" onclick="showRF()">頸超 // EKG</div>
+      <div class="lm-item red" onclick="showRF()">住院治療 / 藥物史</div>
+      <div class="lm-item" onclick="showRF()">併發症 / 變壞 / 出院情形</div>
+      <div class="lm-item red" onclick="showRF()">巴氏量表 // +mRS</div>
+      <div class="lm-item" onclick="showRF()">追蹤紀錄 / 再入院</div>
+      <div class="lm-item" onclick="showRF()">護理虛置</div>
+      <div class="lm-item red" onclick="showRF()">急診CVA</div>
+      <!-- ★ 新增：生活型態 ★ -->
+      <div class="lm-item lsm" id="lsm-menu" onclick="showLSM()">
+        🌱 生活型態
+        <span class="lm-badge on" id="lsm-badge"></span>
+      </div>
+    </div>
+
+    <!-- content -->
+    <div class="content">
+
+      <!-- default risk factor view -->
+      <div class="rf-view" id="rf-view">
+        <div class="rf-title">發病前危險因子</div>
+        <div class="rf-grid">
+          <label class="rf-chk"><input type="checkbox" checked> HT（高血壓）</label>
+          <label class="rf-chk"><input type="checkbox" checked> Dyslipidemia（高血脂）</label>
+          <label class="rf-chk"><input type="checkbox"> DM（糖尿病）</label>
+          <label class="rf-chk"><input type="checkbox"> Hypercholesterolemia</label>
+          <label class="rf-chk"><input type="checkbox" checked> Previous CVA（既往中風）</label>
+          <label class="rf-chk"><input type="checkbox"> Physical inactivity</label>
+          <label class="rf-chk"><input type="checkbox"> Heart disease</label>
+          <label class="rf-chk"><input type="checkbox"> Family History of stroke</label>
+          <label class="rf-chk"><input type="checkbox"> Smoking</label>
+          <label class="rf-chk"><input type="checkbox"> Recent infection</label>
+          <label class="rf-chk"><input type="checkbox"> Alcohol</label>
+          <label class="rf-chk"><input type="checkbox"> CKD</label>
+        </div>
+        <div style="margin-top:14px;color:#888;font-size:12px;text-align:center;background:#fff;padding:30px;border:1px dashed #ccc;border-radius:6px;">
+          👈 點左側 <b style="color:#aa6600">🌱 生活型態</b> 欄位，檢視智腦先風自動生成的個人化生活型態處方
+        </div>
+      </div>
+
+      <!-- LSM view -->
+      <div class="lsm-view" id="lsm-view">
+        <div class="lsm-ai-bar">
+          <span style="font-size:18px">⚡</span>
+          <span class="lai">智腦先風已於住院期自動生成個人化生活型態處方（LSM）— 請個管師審視後核准</span>
+        </div>
+        <div class="lsm-src">🧠 來源：智腦先風 6 生活型態建議 ｜ 生成時間：2026-06-02 06:00 ｜ 依據：病歷 + 危險因子 + 跨團隊評估 + 用藥紀錄 ｜ 版本：v2.3.1</div>
+        <div class="lsm-content">
+          <div class="lsm-pt-info">
+            <b>個案摘要（去識別化）：</b>72 歲女性，既往高血壓、高血脂、腦血管疾病；現服用抗凝血藥 Lixiana（edoxaban）與降脂藥 Lipitor（atorvastatin）。右側肢體肌力約 4 分（輕度無力），睡眠 7 小時/天正常，無菸酒檳榔，配偶照顧、家中可自行備餐。
+          </div>
+
+          <div class="lsm-section">
+            <div class="lsm-sec-head"><span class="emo">🍱</span> 一、飲食</div>
+            <div class="lsm-text">飲食以<b>低鹽、低脂、低糖、均衡攝取</b>為原則；因服用抗凝血藥，須注意避免過量維生素 K 食物（如大量深綠蔬菜），以免影響抗凝效果。</div>
+            <div class="lsm-sub">早餐</div>
+            <div class="lsm-text"><ul><li>主食：清粥一碗（約 200ml）</li><li>配菜：半塊滷豆腐＋燙地瓜葉一小碟</li><li>蛋白質：水煮蛋一顆或無糖豆漿一杯</li></ul></div>
+            <div class="lsm-tip">👉 技巧：避免油煎蛋或鹹豆漿，選擇清淡少油的烹調方式。</div>
+            <div class="lsm-sub">午餐 / 晚餐</div>
+            <div class="lsm-text"><ul><li>主食：糙米飯半碗 / 地瓜半條或燕麥粥</li><li>主菜：清蒸魚或燙雞胸肉（手掌大小）</li><li>配菜：燙青花菜、紅蘿蔔絲、菠菜</li></ul></div>
+            <div class="lsm-tip">👉 外食技巧：選蔬菜比例高的便當，避免滷肉飯、炸物、勾芡；可要求少醬少鹽，飲品選白開水或無糖茶。</div>
+          </div>
+
+          <div class="lsm-section">
+            <div class="lsm-sec-head"><span class="emo">🏃</span> 二、運動</div>
+            <div class="lsm-text">右側肢體肌力約 4 分（輕度無力），可於家中進行輕度復健，維持肌力與平衡、預防再次中風：</div>
+            <div class="lsm-text"><ul>
+              <li><b>坐姿抬腿訓練</b>：坐穩固椅，雙腳輪流抬至膝蓋伸直，每次 10 下×3 回，早晚各一次</li>
+              <li><b>手臂伸展與握拳</b>：右手伸直彎曲＋握拳放鬆，可用軟球輔助，每次 10 下×3 回</li>
+              <li><b>站立平衡訓練</b>：助行器支撐下維持站立 30 秒～1 分鐘，每日 3 次，家人旁協助</li>
+              <li><b>床上翻身與被動運動</b>：照顧者協助翻身、伸展右側手腳，每 2 小時一次</li>
+            </ul></div>
+          </div>
+
+          <div class="lsm-section">
+            <div class="lsm-sec-head"><span class="emo">💤</span> 三、睡眠</div>
+            <div class="lsm-text">目前睡眠 7 小時/天、型態正常、無使用安眠藥，維持規律作息即可：固定就寢起床時間、睡前避免咖啡因與手機、白天適度活動以促進夜眠。</div>
+          </div>
+
+          <div class="lsm-section">
+            <div class="lsm-sec-head"><span class="emo">😌</span> 四、壓力管理</div>
+            <div class="lsm-text">病人與配偶情緒平穩。建議每日與家人散步聊天保持社交、聽輕音樂或深呼吸練習（吸 4 秒吐 6 秒）放鬆；若出現焦慮失眠，向復健師或護理師反映調整強度。</div>
+          </div>
+
+          <div class="lsm-section">
+            <div class="lsm-sec-head"><span class="emo">🚭</span> 五、遠離有害物質</div>
+            <div class="lsm-text">無菸酒檳榔習慣，建議持續保持。若家人吸菸應避免二手菸暴露，以減少心血管負擔。</div>
+          </div>
+
+          <div class="lsm-pt-info" style="background:#f0fff4;border-color:#aaddbb;">
+            <b>綜合建議：</b>病情穩定、右側肢體輕度無力，建議持續低鹽低脂飲食、每日輕度復健、規律作息與家人陪伴。出院後可追蹤長照 3.0 需求，並定期回診神經內科與復健科。
+          </div>
+        </div>
+
+        <!-- approve footer -->
+        <div class="lsm-foot">
+          <span class="note">Human in the Loop：AI 生成內容須經個管師審視（可編輯）後核准，核准後始自動產生 PDF 並推播。</span>
+          <button class="cm-btn edit">編輯</button>
+          <button class="cm-btn approve" onclick="approve()">核准並推播</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 推播動畫 -->
+<div id="pub-overlay">
+  <div class="pub-bk"></div>
+  <div class="pub-modal">
+    <div class="pub-logo">📄➡️📱</div>
+    <div class="pub-title">核准完成 · 自動產生並推播中</div>
+    <div class="pub-steps">
+      <div class="pub-step" id="ps-1"><span class="pd"></span><span class="pck"></span> 套用 LSM 衛教模板</div>
+      <div class="pub-step" id="ps-2"><span class="pd"></span><span class="pck"></span> 產生個人化 LSM PDF 文件</div>
+      <div class="pub-step" id="ps-3"><span class="pd"></span><span class="pck"></span> 連結病患奇醫管家帳號</div>
+      <div class="pub-step" id="ps-4"><span class="pd"></span><span class="pck"></span> 推播衛教處方至奇醫管家</div>
+    </div>
+    <div class="pub-bar-wrap"><div class="pub-bar" id="pub-bar"></div></div>
+    <div style="font-size:11px;color:#66aa99" id="pub-status">準備中…</div>
+  </div>
+</div>
+
+<!-- 奇醫管家手機 -->
+<div class="phone-wrap" id="phone-wrap">
+  <div style="color:#9fd8ff;font-size:12px">📱 病患端 · 奇醫管家 LINE 官方帳號</div>
+  <div class="phone">
+    <div class="ph-top">
+      <span class="ph-back">‹</span>
+      <span class="ph-shield">🛡️</span>
+      <div>
+        <div class="ph-name">奇醫管家</div>
+        <div class="ph-sub">此官方帳號由負責人員回覆訊息</div>
+      </div>
+    </div>
+    <div class="ph-body">
+      <div class="ph-time">下午 06:01</div>
+      <div class="ph-card">
+        <div class="ph-card-title">🌱 請檢視您的生活型態處方</div>
+        <hr class="ph-card-hr">
+        <div class="ph-card-text">
+          親愛的學員您好，您的醫療團隊已為您完成<b>個人化生活型態建議（LSM）</b>，涵蓋飲食、運動、睡眠、壓力管理與遠離有害物質五大面向。
+        </div>
+        <div class="ph-pdf">
+          <span class="pdf-ico">📄</span>
+          <div class="pdf-info">
+            <div class="pdf-name">LSM_生活型態處方.pdf</div>
+            <div class="pdf-size">PDF · 2 頁 · 個管師已核准</div>
+          </div>
+          <span style="color:#3a7ad0;font-size:18px">⬇</span>
+        </div>
+        <div class="ph-card-btn">查看細節</div>
+      </div>
+      <div class="ph-time">下午 06:01</div>
+      <div class="ph-menu">
+        <div class="ph-mi"><span class="mico">📅</span>預約掛號</div>
+        <div class="ph-mi"><span class="mico">📊</span>我的條碼</div>
+        <div class="ph-mi"><span class="mico">🩺</span>看診進度</div>
+        <div class="ph-mi"><span class="mico">🅿️</span>停車資訊</div>
+        <div class="ph-mi"><span class="mico">📋</span>查詢預約</div>
+        <div class="ph-mi"><span class="mico">💊</span>領藥進度</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+function showRF(){
+  document.getElementById('rf-view').style.display='block';
+  document.getElementById('lsm-view').classList.remove('show');
+  document.querySelectorAll('.lm-item').forEach(i=>i.classList.remove('active'));
+  document.querySelector('.lm-item').classList.add('active');
+}
+function showLSM(){
+  document.getElementById('rf-view').style.display='none';
+  document.getElementById('lsm-view').classList.add('show');
+  document.querySelectorAll('.lm-item').forEach(i=>i.classList.remove('active'));
+}
+
+function approve(){
+  const ov=document.getElementById('pub-overlay');
+  ov.classList.add('show');
+  const steps=['套用 LSM 衛教模板','產生個人化 LSM PDF','連結奇醫管家帳號','推播至奇醫管家'];
+  const pct=[28,56,80,100];
+  for(let i=1;i<=4;i++){const e=document.getElementById('ps-'+i);e.classList.remove('done','active');e.querySelector('.pck').textContent='';}
+  document.getElementById('pub-bar').style.width='0';
+  let idx=0;
+  function next(){
+    if(idx>0){const p=document.getElementById('ps-'+idx);p.classList.remove('active');p.classList.add('done');p.querySelector('.pck').textContent='✔';}
+    if(idx<4){
+      idx++;
+      const c=document.getElementById('ps-'+idx);c.classList.add('active');
+      document.getElementById('pub-bar').style.width=pct[idx-1]+'%';
+      document.getElementById('pub-status').textContent=steps[idx-1]+'…';
+      setTimeout(next, idx===4?420:300);
+    } else {
+      setTimeout(()=>{
+        ov.classList.remove('show');
+        document.getElementById('lsm-badge').classList.remove('on');
+        document.getElementById('phone-wrap').classList.add('show');
+        document.getElementById('phone-wrap').scrollIntoView({behavior:'smooth',block:'center'});
+        showToast('✅ LSM PDF 已產生並推播至病患奇醫管家','#1a5a30','#44aa66');
+      },250);
+    }
+  }
+  next();
+}
+
+function showToast(msg,bg,bc){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.background=bg;t.style.borderColor=bc;
+  t.classList.remove('show');void t.offsetWidth;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>

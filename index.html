@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智腦先風 Demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", Arial, sans-serif;
+      background: #f4f7fb;
+      color: #162033;
+    }
+    main {
+      width: min(1040px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid #d8e0ea;
+    }
+    .mark {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #164d8f;
+      color: #fff;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+    p {
+      margin: 0;
+      color: #516071;
+      line-height: 1.65;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+    a.card {
+      display: block;
+      min-height: 150px;
+      padding: 22px;
+      border: 1px solid #d8e0ea;
+      border-radius: 8px;
+      background: #fff;
+      color: inherit;
+      text-decoration: none;
+      box-shadow: 0 8px 22px rgba(30, 54, 84, .08);
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    a.card:hover {
+      transform: translateY(-2px);
+      border-color: #7fa8d6;
+      box-shadow: 0 12px 28px rgba(30, 54, 84, .13);
+    }
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 18px;
+      color: #2460a7;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      letter-spacing: 0;
+    }
+    .note {
+      margin-top: 26px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="mark" aria-hidden="true">智</div>
+      <div>
+        <h1>智腦先風 Demo</h1>
+        <p>中風照護流程輔助介面展示入口</p>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Demo pages">
+      <a class="card" href="./智腦先風_中風處置建議_demo.html">
+        <span class="eyebrow">Demo 01</span>
+        <h2>中風處置建議</h2>
+        <p>急性中風處置與臨床決策提示展示。</p>
+      </a>
+      <a class="card" href="./智腦先風_再灌流_demo.html">
+        <span class="eyebrow">Demo 02</span>
+        <h2>再灌流</h2>
+        <p>再灌流治療流程、時序與判斷資訊展示。</p>
+      </a>
+      <a class="card" href="./智腦先風_影像批次登錄_demo.html">
+        <span class="eyebrow">Demo 03</span>
+        <h2>影像批次登錄</h2>
+        <p>影像資料批次登錄與工作流程展示。</p>
+      </a>
+      <a class="card" href="./智腦先風_生活型態處方_demo.html">
+        <span class="eyebrow">Demo 04</span>
+        <h2>生活型態處方</h2>
+        <p>出院後生活型態建議與處方介面展示。</p>
+      </a>
+    </section>
+
+    <p class="note">此頁面可直接部署到 GitHub Pages，四個 demo 皆為靜態 HTML。</p>
+  </main>
+</body>
+</html>

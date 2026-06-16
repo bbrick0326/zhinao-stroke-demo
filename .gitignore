@@ -1,0 +1,10 @@
+# Only publish the static web files; ignore everything else (large media, source assets)
+*
+!.gitignore
+!.nojekyll
+!README.md
+!index.html
+!智腦先風_中風處置建議_demo.html
+!智腦先風_再灌流_demo.html
+!智腦先風_影像批次登錄_demo.html
+!智腦先風_生活型態處方_demo.html

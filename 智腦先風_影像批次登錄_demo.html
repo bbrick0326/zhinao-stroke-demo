@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-TW" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+<meta charset="UTF-8">
+<title></title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Microsoft JhengHei','微軟正黑體',sans-serif;
+  background:#3a3a3a;
+  display:flex;flex-direction:column;align-items:center;
+  min-height:100vh;padding:10px;gap:14px;
+  font-size:13px;
+}
+.flow-label{
+  color:#fff;font-size:13px;text-align:center;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:6px;padding:6px 16px;
+  display:flex;align-items:center;gap:10px;
+}
+.flow-label .arrow{color:#5ac8ff;font-size:18px;}
+
+/* ═══ Generic window ═══ */
+.win{
+  width:980px;
+  background:#f0f0f0;
+  border:2px solid #888;
+  box-shadow:3px 3px 12px rgba(0,0,0,.5);
+}
+.titlebar{
+  background:#2a4070;color:#fff;
+  font-size:12px;padding:4px 8px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.titlebar .tbtns span{
+  display:inline-block;width:14px;text-align:center;cursor:pointer;
+}
+
+/* ════════════════════════════════════
+   PANEL 1 — STK03000 智腦先風後端
+════════════════════════════════════ */
+/* 排程狀態列 */
+.sched-bar{
+  background:linear-gradient(90deg,#0e3a6e,#1a5fa8);
+  color:#fff;padding:6px 12px;
+  display:flex;align-items:center;gap:14px;
+  font-size:12px;
+  border-bottom:2px solid #888;
+}
+.sched-bar .sb-icon{font-size:16px;}
+.sched-bar .sb-main{font-weight:bold;font-size:13px;}
+.sched-bar .sb-tag{
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:3px;padding:2px 8px;font-size:11px;
+}
+.sched-bar .sb-live{
+  margin-left:auto;display:flex;align-items:center;gap:6px;
+  font-size:11px;
+}
+.sb-live .dot{
+  width:8px;height:8px;border-radius:50%;background:#44ff88;
+  animation:livePulse 1s ease-in-out infinite;
+}
+@keyframes livePulse{
+  0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(68,255,136,.7);}
+  50%{opacity:.6;box-shadow:0 0 0 5px rgba(68,255,136,0);}
+}
+
+/* toolbar */
+.p1-toolbar{
+  background:#e8e8e8;padding:5px 8px;
+  display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid #bbb;font-size:12px;
+}
+.p1-toolbar select,.p1-toolbar .fld{
+  border:1px solid #999;background:#fff;padding:2px 6px;font-size:12px;
+}
+.p1-btn{
+  background:#e0e0e0;border:1px outset #fff;
+  padding:3px 14px;font-size:12px;cursor:pointer;font-family:inherit;
+}
+
+/* body: tabs + content + GO + AI result */
+.p1-body{display:grid;grid-template-columns:1fr 70px 1fr;min-height:340px;}
+
+/* left: tabs + list/report */
+.p1-left{display:flex;flex-direction:column;border-right:1px solid #ccc;}
+.p1-tabs{display:flex;gap:0;background:#e8e8e8;padding:4px 6px 0;border-bottom:1px solid #bbb;}
+.p1-tab{
+  border:1px solid #aaa;border-bottom:none;background:#dcdcdc;
+  padding:3px 14px;font-size:12px;cursor:pointer;color:#333;
+}
+.p1-tab.active{background:#fff;color:#0050a0;font-weight:bold;position:relative;bottom:-1px;}
+
+.p1-content{flex:1;background:#fff;overflow:hidden;position:relative;}
+
+/* 清單 list */
+.list-wrap{height:100%;display:flex;flex-direction:column;}
+.list-scroll{flex:1;overflow-y:auto;}
+.list-table{width:100%;border-collapse:collapse;font-size:11.5px;}
+.list-table th{
+  background:#e0e0e0;border:1px solid #bbb;
+  padding:2px 4px;color:#cc0000;font-weight:bold;position:sticky;top:0;
+  white-space:nowrap;
+}
+.list-table td{border:1px solid #eee;padding:2px 5px;white-space:nowrap;}
+.list-row{cursor:pointer;}
+.list-row:hover{background:#eef4ff;}
+.list-row.sel{background:#1a5fa8;color:#fff;}
+.list-row.sel td{border-color:#1a5fa8;}
+
+/* batch status badge */
+.bstat{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:bold;}
+.bstat.done{color:#1a8a3a;}
+.bstat.proc{color:#e07000;}
+.bstat.wait{color:#999;}
+.list-row.sel .bstat{color:#fff;}
+.spin{display:inline-block;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* 病人資料 report */
+.report-wrap{height:100%;display:flex;flex-direction:column;}
+.report-pid{color:#0050a0;font-size:13px;font-weight:bold;padding:4px 8px;border-bottom:1px solid #ddd;}
+.report-text{
+  flex:1;overflow-y:auto;padding:8px 10px;
+  font-size:11.5px;line-height:1.6;color:#222;white-space:pre-wrap;
+  font-family:'Consolas','Courier New',monospace;
+}
+.report-text .hl{background:#fff3a0;font-weight:bold;}
+
+/* GO column */
+.p1-go{
+  display:flex;align-items:center;justify-content:center;
+  background:#e8e8e8;border-right:1px solid #ccc;
+}
+.go-btn{
+  background:#c8c8c8;color:#888;
+  border:2px solid #aaa;border-radius:4px;
+  width:54px;height:64px;font-size:14px;font-weight:bold;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;cursor:not-allowed;position:relative;
+}
+.go-btn .lock{font-size:11px;}
+.go-auto-note{
+  position:absolute;bottom:-32px;left:50%;transform:translateX(-50%);
+  width:90px;font-size:9px;color:#888;text-align:center;line-height:1.3;
+}
+
+/* AI result */
+.p1-result{display:flex;flex-direction:column;background:#fff;}
+.result-hdr{
+  background:#e8e8e8;padding:4px 8px;border-bottom:1px solid #bbb;
+  display:flex;align-items:center;gap:6px;font-size:12px;
+}
+.result-hdr .rtag{background:#2a7a4a;color:#fff;padding:1px 6px;font-size:11px;border-radius:2px;}
+.result-json{
+  flex:1;overflow-y:auto;padding:8px 10px;
+  font-family:'Consolas','Courier New',monospace;
+  font-size:11px;line-height:1.5;background:#fafafa;
+  white-space:pre;
+}
+.jkey{color:#0050a0;}
+.jval-1{color:#cc0000;font-weight:bold;}
+.jval-0{color:#999;}
+.jstr{color:#1a8a3a;}
+.jbrace{color:#666;}
+.json-line.hot{background:#fff3a0;}
+
+/* ════════════════════════════════════
+   PANEL 2 — STK40000 中風登錄
+════════════════════════════════════ */
+.p2-titlebar{background:#2a4070;}
+.p2-header{
+  background:#e8e8e8;padding:4px 8px;
+  display:flex;align-items:center;gap:6px;
+  border-bottom:1px solid #bbb;
+}
+.p2-name{background:#c8a0c0;color:#000;font-weight:bold;padding:2px 10px;font-size:13px;}
+.p2-field{background:#fff;border:1px solid #aaa;padding:2px 8px;font-size:12px;}
+.p2-btns{margin-left:auto;display:flex;gap:4px;}
+.p2-hbtn{background:#e0e0e0;border:1px outset #fff;padding:3px 10px;font-size:12px;cursor:pointer;font-family:inherit;}
+
+/* exam list */
+.exam-list{background:#fff;border-bottom:2px solid #888;max-height:90px;overflow-y:auto;}
+.exam-table{width:100%;border-collapse:collapse;font-size:11px;}
+.exam-table th{background:#e0e0e0;border:1px solid #ccc;padding:2px 4px;color:#cc0000;white-space:nowrap;}
+.exam-table td{border:1px solid #eee;padding:2px 5px;white-space:nowrap;}
+.exam-row.sel{background:#1a5fa8;color:#fff;}
+
+/* registration tabs */
+.reg-tabs{display:flex;background:#d0d0d0;border-bottom:1px solid #999;}
+.reg-tab{
+  flex:1;text-align:center;padding:5px 0;font-size:12px;
+  border-right:1px solid #aaa;cursor:pointer;color:#333;
+  background:#d8d8d8;
+}
+.reg-tab.active{background:#f4d0d0;color:#000;font-weight:bold;}
+
+/* infarct location panel */
+.reg-body{background:#f8e0e0;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.reg-section-title{
+  background:#e88;color:#fff;font-size:11px;font-weight:bold;
+  padding:2px 8px;margin-bottom:3px;
+}
+.reg-row{display:flex;align-items:center;gap:6px;margin-bottom:2px;}
+.reg-rowlabel{width:96px;background:#f0c0c0;font-size:11px;padding:2px 6px;color:#444;}
+.reg-check{display:flex;align-items:center;gap:3px;font-size:11px;background:#ffffd0;padding:2px 6px;border:1px solid #ddd;cursor:pointer;}
+.reg-check input{width:12px;height:12px;}
+.reg-check.ai-on{background:#fff3a0;border:2px solid #e0a000;font-weight:bold;color:#aa0000;}
+
+.reg-right-block{display:flex;flex-direction:column;gap:4px;}
+.reg-opt{display:flex;align-items:center;gap:4px;font-size:11px;background:#f0c0c0;padding:3px 8px;cursor:pointer;}
+.reg-opt input{width:12px;height:12px;}
+
+/* AI flash on reg tab */
+.ai-tab-badge{
+  position:absolute;top:2px;right:4px;width:9px;height:9px;
+  background:#ff6600;border-radius:50%;border:1px solid #fff;display:none;
+}
+.ai-tab-badge.on{display:block;animation:tabPulse .8s ease-in-out infinite;}
+@keyframes tabPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,100,0,.7)}50%{box-shadow:0 0 0 4px rgba(255,100,0,0)}}
+
+/* AI bar in panel2 */
+.p2-ai-bar{
+  display:none;align-items:center;gap:10px;
+  background:#fff8e1;border:2px solid #e08800;border-radius:5px;
+  padding:6px 12px;margin:6px 10px 0;
+}
+.p2-ai-bar.show{display:flex;animation:slideD .3s ease;}
+@keyframes slideD{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.p2-ai-bar .lbl{flex:1;font-size:12px;color:#7a4000;font-weight:bold;}
+.p2-ai-open{background:#e06600;color:#fff;border:none;border-radius:3px;padding:5px 14px;font-size:12px;font-weight:bold;cursor:pointer;font-family:inherit;animation:glow .9s infinite;}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(224,102,0,.7)}50%{box-shadow:0 0 0 7px rgba(224,102,0,0)}}
+
+/* confirm bar (個管師) */
+.cm-confirm{
+  display:flex;align-items:center;gap:8px;justify-content:flex-end;
+  background:#e8e8e8;padding:6px 10px;border-top:2px solid #888;
+}
+.cm-confirm .cm-note{flex:1;font-size:11px;color:#666;}
+.cm-btn{background:#e0e0e0;border:2px outset #fff;padding:5px 16px;font-size:13px;cursor:pointer;font-family:inherit;}
+.cm-btn.save{background:#2a8040;color:#fff;border-color:#4aaa60;font-weight:bold;}
+
+/* ── AI Modal (shared) ── */
+#ai-modal{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;}
+#ai-modal.show{display:flex;}
+.mbk{position:absolute;inset:0;background:rgba(0,0,0,.4);}
+.mwin{position:relative;z-index:1;background:#f0f0f0;border:3px solid #1a5fa8;border-radius:6px;width:680px;max-height:86vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.5);}
+.mtitle{background:linear-gradient(135deg,#0e3a6e,#2a7acc);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px;}
+.mtitle .mlogo{font-size:22px;background:rgba(255,255,255,.15);width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.3);}
+.mtitle .mtxt{flex:1;}
+.mtitle .msys{font-size:10px;opacity:.8;letter-spacing:1px;}
+.mtitle .mmod{font-size:15px;font-weight:bold;}
+.mtitle button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;}
+.mbody{padding:12px 14px;overflow-y:auto;background:#fff;}
+.mcompare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.mcol-title{font-size:11px;font-weight:bold;color:#1a5fa8;border-bottom:2px solid #1a5fa8;padding-bottom:2px;margin-bottom:5px;}
+.mreport{background:#fafafa;border:1px solid #ddd;padding:6px 8px;font-size:11px;line-height:1.5;font-family:'Consolas',monospace;max-height:180px;overflow-y:auto;}
+.mreport .hl{background:#fff3a0;font-weight:bold;}
+.mfindings{display:flex;flex-direction:column;gap:4px;}
+.mfind{background:#fff0f0;border:1px solid #ffaaaa;padding:4px 8px;font-size:11.5px;border-radius:3px;color:#880000;}
+.mfind .ff-loc{font-weight:bold;}
+.mrationale{background:#f0f4ff;border:1px solid #aabbee;padding:8px 10px;font-size:11.5px;line-height:1.5;color:#223;border-radius:4px;margin-bottom:8px;}
+.mdisc{font-size:10.5px;color:#888;text-align:center;}
+.mfoot{background:#e8e8e8;border-top:1px solid #ccc;padding:8px 12px;display:flex;gap:8px;justify-content:flex-end;align-items:center;}
+.mfoot .md{flex:1;font-size:10.5px;color:#777;}
+.mf-btn{background:#e0e0e0;border:2px outset #fff;padding:5px 16px;font-size:13px;cursor:pointer;font-family:inherit;}
+.mf-btn.apply{background:#1a5fa8;color:#fff;border-color:#4488cc;font-weight:bold;}
+
+/* toast */
+#toast{display:none;position:fixed;bottom:24px;right:24px;background:#1a5a30;color:#fff;border:2px solid #44aa66;border-radius:8px;padding:12px 18px;font-size:13px;z-index:300;box-shadow:0 4px 16px rgba(0,0,0,.4);}
+#toast.show{display:block;animation:tin .3s ease;}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor msdt:dt="string">&#31070;&#32147;&#20839;&#31185;_&#21570;&#20896;&#23291;</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor>
+<mso:Order msdt:dt="string">30700.0000000000</mso:Order>
+<mso:_activity msdt:dt="string">{&quot;FileActivityType&quot;:&quot;9&quot;,&quot;FileActivityTimeStamp&quot;:&quot;2026-06-14T06:42:23.390Z&quot;,&quot;FileActivityUsersOnPage&quot;:[{&quot;DisplayName&quot;:&quot;&#31070;&#32147;&#20839;&#31185;_&#21570;&#20896;&#23291;&quot;,&quot;Id&quot;:&quot;a808h8@chimei.org.tw&quot;},{&quot;DisplayName&quot;:&quot;&#31070;&#32147;&#20839;&#31185;_&#26519;&#20896;&#23439;&quot;,&quot;Id&quot;:&quot;a81005@chimei.org.tw&quot;}],&quot;FileActivityNavigationId&quot;:null}</mso:_activity>
+<mso:_ExtendedDescription msdt:dt="string"></mso:_ExtendedDescription>
+<mso:SharedWithUsers msdt:dt="string"></mso:SharedWithUsers>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author msdt:dt="string">&#31070;&#32147;&#20839;&#31185;_&#21570;&#20896;&#23291;</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author>
+<mso:ComplianceAssetId msdt:dt="string"></mso:ComplianceAssetId>
+<mso:TriggerFlowInfo msdt:dt="string"></mso:TriggerFlowInfo>
+<mso:ContentTypeId msdt:dt="string">0x0101008B4F622D6CC3FD41A5AECD3863273FFB</mso:ContentTypeId>
+<mso:_SourceUrl msdt:dt="string"></mso:_SourceUrl>
+<mso:_SharedFileIndex msdt:dt="string"></mso:_SharedFileIndex>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+
+<div class="flow-label">
+  <span>🧠 STK03000 智腦先風後端（定時批次 · 自動轉結構化）</span>
+  <span class="arrow">⬇</span>
+  <span>📋 STK40000 中風登錄（結果回填 · 個管師確認）</span>
+</div>
+
+<!-- ════════ PANEL 1 ════════ -->
+<div class="win">
+  <div class="titlebar">
+    <span>STK03000 A+智腦先風 版本：1.0.0.0 &nbsp;登入者：批次排程服務(SYSTEM) &nbsp;院區：10 &nbsp;系統負責人(分機)：鄭雅文(52045)</span>
+    <span class="tbtns"><span>─</span><span>□</span><span>✕</span></span>
+  </div>
+
+  <!-- 排程狀態列 -->
+  <div class="sched-bar">
+    <span class="sb-icon">⏰</span>
+    <span class="sb-main">排程自動執行中</span>
+    <span class="sb-tag">每日 06:00 自動觸發</span>
+    <span class="sb-tag">中風影像判讀（匯）批次</span>
+    <span class="sb-tag">資料皆去識別化</span>
+    <span class="sb-tag">無需人工操作</span>
+    <span class="sb-live"><span class="dot"></span> <span id="batch-progress">批次進行中 3 / 24</span></span>
+  </div>
+
+  <!-- toolbar -->
+  <div class="p1-toolbar">
+    <span>清單來源</span>
+    <select><option>在院病人</option></select>
+    <button class="p1-btn">查詢</button>
+    <button class="p1-btn">轉檔</button>
+    <span style="margin-left:auto;color:#888;font-size:11px">本批次共 24 筆中風收案 · 已處理 3 筆</span>
+  </div>
+
+  <!-- body -->
+  <div class="p1-body">
+    <!-- left -->
+    <div class="p1-left">
+      <div class="p1-tabs">
+        <div class="p1-tab active" id="t-list" onclick="p1Tab('list')">清單</div>
+        <div class="p1-tab" id="t-report" onclick="p1Tab('report')">病人資料</div>
+        <div class="p1-tab" onclick="p1Tab('list')">Prompts管理</div>
+      </div>
+      <div class="p1-content">
+        <!-- 清單 -->
+        <div class="list-wrap" id="view-list">
+          <div class="list-scroll">
+            <table class="list-table">
+              <thead><tr><th>病歷號</th><th>姓名</th><th>住院日</th><th>床號</th><th>批次狀態</th></tr></thead>
+              <tbody id="list-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- 病人資料 -->
+        <div class="report-wrap" id="view-report" style="display:none;">
+          <div class="report-pid" id="report-pid">病歷號：T0000003 　測試病人03（去識別化）</div>
+          <div class="report-text" id="report-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GO -->
+    <div class="p1-go">
+      <div class="go-btn">
+        <span>A+</span><span>GO</span>
+        <span class="lock">🔒</span>
+        <div class="go-auto-note">排程自動執行<br>（停用手動）</div>
+      </div>
+    </div>
+
+    <!-- AI result -->
+    <div class="p1-result">
+      <div class="result-hdr">
+        <span class="rtag">AI 結果</span>
+        <span style="font-size:11px;color:#555">Prompt：4 中風影像判讀（匯）</span>
+      </div>
+      <div class="result-json" id="result-json">
+        <div style="color:#aaa;padding:20px;text-align:center">← 點選左側清單中「已完成」的病人，檢視自動轉出的結構化結果</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-label" style="background:rgba(90,200,255,.12);border-color:rgba(90,200,255,.4)">
+  <span class="arrow">⬇</span>
+  <span style="color:#bfe8ff">批次完成後，結構化結果自動回填至中風登錄畫面，個管師審視確認</span>
+  <span class="arrow">⬇</span>
+</div>
+
+<!-- ════════ PANEL 2 ════════ -->
+<div class="win">
+  <div class="titlebar p2-titlebar">
+    <span>STK40000 醫中風 for 放射科 (V1.0.121) &nbsp;[系統維護：鄭雅文(52045)] &nbsp;[登錄者：10-呂冠嫻]</span>
+    <span class="tbtns"><span>─</span><span>□</span><span>✕</span></span>
+  </div>
+
+  <!-- header -->
+  <div class="p2-header">
+    <span class="p2-name">測試病人03</span>
+    <span class="p2-field">05/30/2026</span>
+    <span class="p2-field">1654</span>
+    <span class="p2-field">MRI</span>
+    <span class="p2-field">195551660104103</span>
+    <div class="p2-btns">
+      <button class="p2-hbtn">檢驗檢查</button>
+      <button class="p2-hbtn">病歷彙總</button>
+      <button class="p2-hbtn">急診CVA</button>
+      <button class="p2-hbtn">確定</button>
+    </div>
+  </div>
+
+  <!-- exam list -->
+  <div class="exam-list">
+    <table class="exam-table">
+      <thead><tr><th>申請單編號</th><th>檢查類別</th><th>醫令名稱</th><th>執行時間</th><th>報告時間</th><th>編號</th></tr></thead>
+      <tbody>
+        <tr class="exam-row"><td>195551660093101</td><td>CT</td><td>全身型電腦斷層造影－無對比劑 who（ER電腦斷層掃描檢查）</td><td>2026/06/14 00:39:53</td><td>115-06-14 01:11</td><td>1</td></tr>
+        <tr class="exam-row sel"><td>195551660104103</td><td>MRI</td><td>頭頸部 MRI 無對比劑（磁造掃描攝影檢查（一））</td><td>2026/06/14 07:50:00</td><td>—</td><td>2</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- AI bar -->
+  <div class="p2-ai-bar" id="p2-ai-bar">
+    <span style="font-size:18px">⚡</span>
+    <span class="lbl">智腦先風已自動判讀本筆 MRI 報告 — 偵測到 3 處病灶位置，請個管師審視後確認登錄</span>
+    <button class="p2-ai-open" onclick="openModal()">查看 AI 判讀</button>
+  </div>
+
+  <!-- registration tabs -->
+  <div class="reg-tabs">
+    <div class="reg-tab active" style="position:relative">Infarct Location<span class="ai-tab-badge" id="reg-badge"></span></div>
+    <div class="reg-tab">Vascular image</div>
+    <div class="reg-tab">ICH</div>
+    <div class="reg-tab">EVT I</div>
+    <div class="reg-tab">EVT II</div>
+    <div class="reg-tab">EVT III</div>
+  </div>
+
+  <!-- reg body -->
+  <div class="reg-body">
+    <!-- left column -->
+    <div>
+      <div class="reg-section-title">Ant. circulation : cortical region</div>
+      <div class="reg-row"><div class="reg-rowlabel">ACA territory</div>
+        <label class="reg-check" id="rc-1"><input type="checkbox"> 1.Right</label>
+        <label class="reg-check" id="rc-2"><input type="checkbox"> 2.Left</label></div>
+      <div class="reg-row"><div class="reg-rowlabel">MCA territory</div>
+        <label class="reg-check" id="rc-3"><input type="checkbox"> 3.Right</label>
+        <label class="reg-check" id="rc-4"><input type="checkbox"> 4.Left</label></div>
+
+      <div class="reg-section-title" style="margin-top:6px">Ant. circulation : subcortical region</div>
+      <div class="reg-row"><div class="reg-rowlabel">ACA territory</div>
+        <label class="reg-check" id="rc-5"><input type="checkbox"> 5.Right</label>
+        <label class="reg-check" id="rc-6"><input type="checkbox"> 6.Left</label></div>
+      <div class="reg-row"><div class="reg-rowlabel">MCA territory</div>
+        <label class="reg-check" id="rc-7"><input type="checkbox"> 7.Right</label>
+        <label class="reg-check" id="rc-8"><input type="checkbox"> 8.Left</label></div>
+
+      <div class="reg-section-title" style="margin-top:6px;background:#e0903a">Posterior circulation</div>
+      <div class="reg-row"><div class="reg-rowlabel">PCA cortex</div>
+        <label class="reg-check" id="rc-9"><input type="checkbox"> 9.Right</label>
+        <label class="reg-check" id="rc-10"><input type="checkbox"> 10.Left</label></div>
+      <div class="reg-row"><div class="reg-rowlabel">thalamus</div>
+        <label class="reg-check" id="rc-11"><input type="checkbox"> 11.Right</label>
+        <label class="reg-check" id="rc-12"><input type="checkbox"> 12.Left</label></div>
+      <div class="reg-row"><div class="reg-rowlabel">brainstem</div>
+        <label class="reg-check" id="rc-13"><input type="checkbox"> 13.Right</label>
+        <label class="reg-check" id="rc-14"><input type="checkbox"> 14.Left</label></div>
+      <div class="reg-row"><div class="reg-rowlabel">cerebellum</div>
+        <label class="reg-check" id="rc-15"><input type="checkbox"> 15.Right</label>
+        <label class="reg-check" id="rc-16"><input type="checkbox"> 16.Left</label></div>
+    </div>
+
+    <!-- right column -->
+    <div class="reg-right-block">
+      <label class="reg-opt"><input type="checkbox"> no finding</label>
+      <label class="reg-opt"><input type="checkbox"> 影像判讀不確定</label>
+      <label class="reg-opt"><input type="checkbox"> 外片</label>
+      <label class="reg-opt"><input type="checkbox"> 其他</label>
+      <input type="text" style="border:1px solid #aaa;padding:3px;font-size:11px;margin-bottom:6px">
+
+      <div class="reg-row"><div class="reg-rowlabel" style="background:#f0c0c0">Watershed</div>
+        <label class="reg-check" id="rc-17"><input type="checkbox"> 17.Right</label>
+        <label class="reg-check" id="rc-18"><input type="checkbox"> 18.Left</label></div>
+      <div class="reg-row"><div class="reg-rowlabel" style="background:#f0c0c0">Hemorrhagic</div>
+        <label class="reg-check" id="rc-19"><input type="checkbox"> 19.Right</label>
+        <label class="reg-check" id="rc-20"><input type="checkbox"> 20.Left</label></div>
+      <div class="reg-row"><div class="reg-rowlabel" style="background:#f0c0c0">Old stroke</div>
+        <label class="reg-check" id="rc-21"><input type="checkbox"> 21.CI</label>
+        <label class="reg-check" id="rc-22"><input type="checkbox"> 22.CH</label></div>
+    </div>
+  </div>
+
+  <!-- 個管師確認 -->
+  <div class="cm-confirm">
+    <span class="cm-note">Human in the Loop：AI 自動判讀僅供參考，須經個管師審視確認後始得儲存登錄。</span>
+    <button class="cm-btn" onclick="openModal()">查看 AI 判讀</button>
+    <button class="cm-btn save" onclick="saveReg()">個管師確認儲存</button>
+  </div>
+</div>
+
+<!-- ════════ AI Modal ════════ -->
+<div id="ai-modal">
+  <div class="mbk" onclick="closeModal()"></div>
+  <div class="mwin">
+    <div class="mtitle">
+      <div class="mlogo">🧠</div>
+      <div class="mtxt"><div class="msys">智腦先風 · 中風影像判讀模組</div><div class="mmod">MRI 報告 → 結構化判讀（測試病人03 · 去識別化）</div></div>
+      <button onclick="closeModal()">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="mcompare">
+        <div>
+          <div class="mcol-title">📄 MRI 報告原文（非結構化）</div>
+          <div class="mreport">/ Acute infarct with diffusion restriction and T2 hyperintensity at <span class="hl">left basal ganglia</span>, <span class="hl">left insula</span> and <span class="hl">left frontotemporoparietal lobe</span> is noted.
+Focal hemorrhagic transformation with T2* dephasing effect at right striatum is also noted. It showed mass effect with midline shift to right side.
+/ By TOF-MRA, <span class="hl">left ICA-MCA occlusion</span> is noted.
+/ Small nonspecific T2 hyperintensities at right frontoparietal subcortical white matter...</div>
+        </div>
+        <div>
+          <div class="mcol-title">🎯 AI 轉出 → 對應登錄欄位</div>
+          <div class="mfindings">
+            <div class="mfind"><span class="ff-loc">left_cortical = 1</span><br>→ ④ MCA territory cortical · Left（left insula / frontotemporoparietal lobe）</div>
+            <div class="mfind"><span class="ff-loc">left_subcortical = 1</span><br>→ ⑧ MCA territory subcortical · Left（left basal ganglia）</div>
+            <div class="mfind"><span class="ff-loc">hemorrhagic_right = 1</span><br>→ ⑲ Hemorrhagic · Right（right striatum 出血轉化）</div>
+            <div class="mfind" style="background:#f0f4ff;border-color:#aabbee;color:#334"><span class="ff-loc">left ICA-MCA occlusion</span><br>→ 對應 Vascular image 分頁（血管狹窄/阻塞）</div>
+          </div>
+        </div>
+      </div>
+      <div class="mrationale">
+        📋 <b>判讀依據：</b>智腦先風自 MRI 報告原文擷取出急性梗塞位置（left basal ganglia / insula / frontotemporoparietal lobe）並對應至 Infarct Location 登錄欄位之 ④ 與 ⑧；同時偵測 right striatum 出血轉化對應 ⑲ Hemorrhagic Right。本判讀由每日 06:00 批次自動產生，並回填至 STK40000 登錄畫面待確認。
+      </div>
+      <div class="mdisc">⚠️ 本 AI 判讀僅供登錄輔助參考，最終登錄內容須由個管師審視確認後負責。</div>
+    </div>
+    <div class="mfoot">
+      <span class="md">本筆由批次排程於 2026-06-14 06:00 自動判讀</span>
+      <button class="mf-btn" onclick="closeModal()">關閉</button>
+      <button class="mf-btn apply" onclick="applyToReg()">代入登錄欄位</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── 批次清單資料 ──
+const patients=[
+  {id:'T0000001',name:'測試病人01',adm:'05/19/2026',bed:'9017B',st:'done'},
+  {id:'T0000002',name:'測試病人02',adm:'05/19/2026',bed:'6000B',st:'done'},
+  {id:'T0000003',name:'測試病人03',adm:'05/30/2026',bed:'6076B',st:'done',demo:true},
+  {id:'T0000004',name:'測試病人04',adm:'05/31/2026',bed:'9008C',st:'proc'},
+  {id:'T0000005',name:'測試病人05',adm:'06/01/2026',bed:'9009D',st:'wait'},
+  {id:'T0000006',name:'測試病人06',adm:'06/02/2026',bed:'1508',st:'wait'},
+  {id:'T0000007',name:'測試病人07',adm:'06/02/2026',bed:'4BI20',st:'wait'},
+  {id:'T0000008',name:'測試病人08',adm:'06/03/2026',bed:'1009BS',st:'wait'},
+  {id:'T0000009',name:'測試病人09',adm:'06/03/2026',bed:'6000A',st:'wait'},
+  {id:'T0000010',name:'測試病人10',adm:'06/06/2026',bed:'6052A',st:'wait'},
+  {id:'T0000011',name:'測試病人11',adm:'06/06/2026',bed:'4BI08',st:'wait'},
+  {id:'T0000012',name:'測試病人12',adm:'06/07/2026',bed:'5CI19',st:'wait'},
+  {id:'T0000013',name:'測試病人13',adm:'06/08/2026',bed:'9007A',st:'wait'},
+];
+
+const demoReport=`以下為 腦中風病因分析(檢查)：
+時間～項目～內容
+2026-06-02 13:15:00～頭頸部 MRI 無對比劑～Noncontrast magnetic resonance imaging of the brain was performed with the following pulse sequences:
+
+axial and sagittal T1 FLAIR, axial and coronal FSE T2WIs, axial T2 FLAIR, axial GRE T2* images, axial diffusion weighted images (DWI) and apparent diffusion coefficiency (ADC) map of whole brain and 3D time of flight magnetic resonance angiography focused at circle of Willis.
+
+/ Acute infarct with diffusion restriction and T2 hyperintensity at <span class="hl">left basal ganglia, left insula and left frontotemporoparietal lobe</span> is noted. Focal hemorrhagic transformation with T2* dephasing effect at right striatum is also noted. It showed mass effect with midline shift to right side.
+/ By TOF-MRA, <span class="hl">left ICA-MCA occlusion</span> is noted.
+/ Small nonspecific T2 hyperintensities at right frontoparietal subcortical white matter are noted, probably nonspecific intraparenchymal gliotic/ demyelinating foci.
+/ Bilateral ventricular systems is not enlarged.
+/ Cavum septi pellucidum is noted.`;
+
+// JSON 結果
+const demoJSON=`\`\`\`json
+{
+ "Heart": {
+  "EKG_AF_有無": "0",
+  "Holter_EKG_AF_有無": "0",
+  "Echo_EF_percent": ""
+ },
+ "MRI_Lesion_Location": {
+  <span class="json-line hot">"right_cortical": "0",</span>
+  <span class="json-line hot">"left_cortical": "1",</span>
+  "right_subcortical": "0",
+  <span class="json-line hot">"left_subcortical": "1",</span>
+  "right_brainstem": "0",
+  "left_brainstem": "0",
+  "right_cerebellar": "0",
+  "left_cerebellar": "0"
+ },
+ "MRA_Vascular_Stenosis": {
+  "right_ACA_severe_stenosis": "0",
+  "left_ACA_severe_stenosis": "0",
+  "right_MCA_severe_stenosis": "0",
+  <span class="json-line hot">"left_MCA_severe_stenosis": "1",</span>
+  "right_ICA_severe_stenosis": "0",
+  <span class="json-line hot">"left_ICA_severe_stenosis": "1",</span>
+  "right_VA_severe_stenosis": "0"
+ }
+}
+\`\`\``;
+
+// render list
+function renderList(){
+  const tb=document.getElementById('list-body');
+  tb.innerHTML=patients.map((p,i)=>{
+    let badge='';
+    if(p.st==='done') badge='<span class="bstat done">✓ 已完成</span>';
+    else if(p.st==='proc') badge='<span class="bstat proc"><span class="spin">⟳</span> 處理中</span>';
+    else badge='<span class="bstat wait">○ 等待中</span>';
+    return `<tr class="list-row ${p.demo?'sel':''}" onclick="selectPatient(${i})">
+      <td>${p.id}</td><td>${p.name}</td><td>${p.adm}</td><td>${p.bed}</td><td>${badge}</td></tr>`;
+  }).join('');
+}
+renderList();
+
+let curIdx=2;
+function selectPatient(i){
+  curIdx=i;
+  document.querySelectorAll('.list-row').forEach((r,idx)=>r.classList.toggle('sel',idx===i));
+  const p=patients[i];
+  if(p.demo){
+    // 顯示報告與 JSON
+    p1Tab('report');
+    document.getElementById('result-json').innerHTML=demoJSON;
+  } else if(p.st==='done'){
+    document.getElementById('result-json').innerHTML='<div style="color:#aaa;padding:20px;text-align:center">（此筆為示意，完整結構化結果以測試病人03為展示範例）</div>';
+  } else {
+    document.getElementById('result-json').innerHTML='<div style="color:#e07000;padding:20px;text-align:center">⟳ 此筆尚在批次佇列中，等待自動判讀…</div>';
+  }
+}
+
+function p1Tab(which){
+  document.getElementById('t-list').classList.toggle('active',which==='list');
+  document.getElementById('t-report').classList.toggle('active',which==='report');
+  document.getElementById('view-list').style.display=which==='list'?'flex':'none';
+  document.getElementById('view-report').style.display=which==='report'?'flex':'none';
+  if(which==='report'){
+    document.getElementById('report-text').innerHTML=demoReport;
+  }
+}
+
+// 初始化：預設展示測試病人03的 JSON
+document.getElementById('result-json').innerHTML=demoJSON;
+
+// ── Panel 2 ──
+// 模擬批次完成後自動回填 → 顯示 AI bar + badge
+setTimeout(()=>{
+  document.getElementById('p2-ai-bar').classList.add('show');
+  document.getElementById('reg-badge').classList.add('on');
+},900);
+
+function openModal(){document.getElementById('ai-modal').classList.add('show');}
+function closeModal(){document.getElementById('ai-modal').classList.remove('show');}
+
+function applyToReg(){
+  // 勾選 4 (left cortical MCA), 8 (left subcortical MCA), 19 (hemorrhagic right)
+  const ids=['rc-4','rc-8','rc-19'];
+  ids.forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.add('ai-on');
+    el.querySelector('input').checked=true;
+  });
+  closeModal();
+  document.getElementById('p2-ai-bar').classList.remove('show');
+  document.getElementById('reg-badge').classList.remove('on');
+  showToast('✅ AI 判讀已代入登錄欄位 — 請個管師審視後按「確認儲存」','#1a4a8a','#4477cc');
+}
+
+function saveReg(){
+  showToast('✅ 中風登錄資料已儲存（個管師確認完成）','#1a5a30','#44aa66');
+}
+
+function showToast(msg,bg,bc){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.background=bg;t.style.borderColor=bc;
+  t.classList.remove('show');void t.offsetWidth;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>

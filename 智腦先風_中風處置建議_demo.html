@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-TW" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+<meta charset="UTF-8">
+<title></title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Microsoft JhengHei','微軟正黑體',sans-serif;
+  background:#444;
+  display:flex;justify-content:center;align-items:flex-start;
+  min-height:100vh;padding:8px;
+  font-size:14px;
+}
+
+/* ── Window ── */
+.win{
+  width:1080px;
+  background:#d4d0c8;
+  border:2px solid;
+  border-color:#fff #404040 #404040 #fff;
+  box-shadow:3px 3px 8px rgba(0,0,0,.6);
+}
+
+/* ── Titlebar ── */
+.titlebar{
+  height:20px;
+  background:linear-gradient(90deg,#08246a 0%,#a6c8f0 100%);
+  color:#fff;font-size:12px;font-weight:bold;
+  padding:2px 4px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.tb-btns{display:flex;gap:2px;}
+.tb-btns span{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:16px;height:14px;
+  background:#d4d0c8;color:#000;font-size:9px;
+  border:1px solid;border-color:#fff #404040 #404040 #fff;
+  cursor:pointer;
+}
+
+/* ── Patient header ── */
+.pt-wrap{
+  background:#d4d0c8;
+  border-bottom:2px solid #808080;
+  padding:2px 3px;
+}
+.pt-row{
+  display:flex;align-items:stretch;
+  background:#fff;
+  border:1px solid #808080;
+  margin-bottom:1px;
+}
+.pt-cell{
+  display:flex;flex-direction:column;
+  border-right:1px solid #808080;
+  padding:1px 5px;
+  white-space:nowrap;
+}
+.pt-cell:last-child{border-right:none;}
+.ptl{font-size:13px;color:#000;font-weight:bold;white-space:nowrap;}
+.ptv{font-size:15px;color:#000;font-weight:bold;white-space:nowrap;}
+
+.allergy-grp{
+  display:flex;flex-direction:column;justify-content:center;
+  gap:1px;padding:1px 6px;
+  border-left:1px solid #808080;
+}
+.allergy-grp label{font-size:12px;display:flex;align-items:center;gap:3px;}
+.allergy-grp .red{color:#cc0000;font-weight:bold;}
+
+.time-grp{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:1px 8px;border-left:1px solid #808080;
+  background:#d4d0c8;
+}
+.time-grp .tl{font-size:11px;font-weight:bold;}
+.time-grp .tv{font-size:14px;font-weight:bold;color:#ffaa00;background:#000;padding:1px 4px;letter-spacing:1px;}
+
+/* ── Tab bar ── */
+.tabbar{
+  background:#d4d0c8;
+  border-bottom:2px solid #808080;
+  padding:3px 3px 0;
+  display:flex;gap:2px;
+}
+.tab{
+  background:#d4d0c8;
+  border:1px solid #808080;border-bottom:none;
+  padding:5px 26px;
+  font-size:16px;font-weight:bold;color:#0000cc;
+  cursor:pointer;
+  position:relative;bottom:-1px;
+}
+.tab.active{
+  background:#fff;
+  border-color:#808080 #808080 #fff #808080;
+  color:#cc0000;z-index:1;
+}
+
+/* ── Body grid: [left-area] [right-sb] ── */
+.body-grid{display:flex;}
+
+/* ── Left area ── */
+.left-area{flex:1;display:flex;flex-direction:column;min-width:0;}
+
+/* column header */
+.col-hdr{
+  display:flex;align-items:stretch;
+  background:#d4d0c8;
+  border-bottom:1px solid #808080;
+  padding:1px 4px;gap:1px;
+}
+.ch{
+  background:#d4d0c8;
+  border:2px solid;border-color:#fff #808080 #808080 #fff;
+  font-size:14px;text-align:center;padding:3px 0;
+  color:#0000cc;font-weight:bold;cursor:pointer;white-space:nowrap;
+  flex-shrink:0;
+}
+.ch.name-hdr{
+  width:200px;border:none;background:#d4d0c8;
+  text-align:left;font-size:15px;font-weight:bold;color:#000080;padding-left:5px;
+}
+.ch.liquid{
+  background:#cc2222;color:#fff;
+  border-color:#ff8888 #881111 #881111 #ff8888;
+}
+
+/* order list */
+.order-list{
+  background:#fff;
+  border:2px inset #808080;
+  min-height:380px;margin:2px 2px 0;
+  overflow-y:auto;font-size:12px;
+}
+.order-row{
+  display:flex;align-items:center;
+  border-bottom:1px solid #eee;padding:6px 2px;gap:1px;
+  cursor:pointer;
+}
+.order-row:hover{background:#ddeeff;}
+.order-row.sel{background:#c8d8ff;}
+.oc{padding:0;font-size:17px;font-weight:bold;overflow:hidden;white-space:nowrap;box-sizing:border-box;}
+.oc.nm{width:200px;color:#000080;padding-left:5px;}
+.oc.w52{width:60px;text-align:right;}
+.oc.w40{width:44px;text-align:center;}
+.oc.w46{width:50px;text-align:center;}
+.oc.w28{width:32px;text-align:center;}
+.oc.w70{width:80px;text-align:center;}
+.oc.w80{width:90px;text-align:center;}
+
+/* ── Bottom of left area ── */
+/* Row: 藥號藥名排序 | A+奇抗菌 (靠右) */
+.bottom-row1{
+  display:flex;justify-content:flex-end;align-items:center;
+  gap:3px;padding:2px 4px;
+  background:#d4d0c8;
+  border-top:1px solid #808080;
+}
+/* Row: Medispan ... PCT */
+.bottom-row2{
+  display:flex;align-items:center;gap:2px;
+  padding:2px 3px;background:#d4d0c8;
+  flex-wrap:nowrap;
+}
+/* Row: 指示說明 / checkbox */
+.bottom-row3{
+  padding:1px 3px;background:#d4d0c8;
+}
+.bottom-row4{
+  display:flex;align-items:center;gap:14px;
+  padding:1px 3px;font-size:13px;
+  background:#d4d0c8;
+}
+.bottom-row4 label{display:flex;align-items:center;gap:3px;cursor:pointer;}
+
+/* 計 / 抗生素 right-align cluster */
+.calc-cluster{
+  display:flex;align-items:center;gap:2px;
+  margin-left:auto;
+}
+
+/* generic toolbar btn */
+.tbtn{
+  background:#d4d0c8;
+  border:2px solid;border-color:#fff #808080 #808080 #fff;
+  padding:3px 9px;font-size:14px;
+  cursor:pointer;font-family:inherit;color:#000;white-space:nowrap;
+}
+.tbtn.pink{background:#ff9999;border-color:#ffcccc #883333 #883333 #ffcccc;}
+.tbtn.teal{background:#007777;color:#fff;border-color:#00aaaa #004444 #004444 #00aaaa;}
+.tbtn.dkgreen{background:#005533;color:#fff;border-color:#008855 #003322 #003322 #008855;}
+.tbtn.yellow{background:#ffee00;color:#000;border-color:#ffff88 #888800 #888800 #ffff88;}
+
+/* ── Nav bar (bottom) ── */
+.nav-bar{
+  border-top:2px solid #808080;
+  background:#d4d0c8;
+  padding:3px 4px;
+  display:flex;flex-direction:column;gap:3px;
+}
+.nav-row{display:flex;align-items:center;gap:2px;}
+.nbtn{
+  background:#d4d0c8;
+  border:2px solid;border-color:#fff #808080 #808080 #fff;
+  padding:4px 16px;font-size:15px;font-weight:bold;
+  cursor:pointer;font-family:inherit;color:#0000cc;white-space:nowrap;
+}
+.nbtn.red{background:#cc3333;color:#fff;border-color:#ff8888 #881111 #881111 #ff8888;padding:4px 22px;font-size:16px;}
+.nbtn.green{background:#226633;color:#fff;border-color:#55aa77 #113322 #113322 #55aa77;font-size:15px;padding:4px 14px;}
+.nbtn.dbl{display:flex;flex-direction:column;align-items:center;line-height:1.2;font-size:14px;padding:3px 10px;color:#0000cc;}
+
+/* ── AI flash button ── */
+.ai-btn{
+  background:linear-gradient(135deg,#0a2870,#2255cc);
+  color:#fff;
+  border:2px solid;border-color:#6699ff #001155 #001155 #6699ff;
+  padding:4px 12px;font-size:14px;font-weight:bold;
+  cursor:pointer;font-family:inherit;
+  position:relative;white-space:nowrap;
+  animation:aig .9s ease-in-out infinite;
+}
+@keyframes aig{
+  0%,100%{box-shadow:0 0 0 0 rgba(80,150,255,.8);}
+  50%{box-shadow:0 0 0 6px rgba(80,150,255,0);}
+}
+.ai-btn .dot{
+  position:absolute;top:-4px;right:-4px;
+  width:10px;height:10px;border-radius:50%;
+  background:#ff5500;border:1.5px solid #fff;
+  animation:dp .8s ease-in-out infinite;
+}
+@keyframes dp{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,80,0,.8);}
+  50%{transform:scale(1.5);box-shadow:0 0 0 5px rgba(255,80,0,0);}
+}
+.ai-btn.done{animation:none;background:#1a4422;border-color:#44aa66 #0a2211 #0a2211 #44aa66;}
+.ai-btn.done .dot{background:#44cc55;animation:none;}
+
+/* ── Right sidebar ── */
+/* Original: left narrow col + right wider col */
+.right-sb{
+  width:124px;
+  border-left:2px solid #808080;
+  background:#d4d0c8;
+  display:grid;
+  grid-template-columns:54px 68px;
+  align-content:start;
+}
+.rsb{
+  background:#d4d0c8;
+  border:2px solid;border-color:#fff #808080 #808080 #fff;
+  font-size:14px;text-align:center;
+  cursor:pointer;font-family:inherit;
+  padding:5px 2px;line-height:1.3;
+  color:#000;white-space:nowrap;
+}
+.rsb.blue{color:#0000cc;}
+.rsb.red{color:#cc0000;font-weight:bold;}
+.rsb.span2{grid-column:span 2;}
+.rsb.bad{color:#cc0000;font-weight:bold;font-size:11px;background:#ffd8d8;}
+.rsb.grp{font-size:10px;}
+
+/* ── AI Modal ── */
+#ai-modal{
+  display:none;position:fixed;inset:0;
+  z-index:100;align-items:center;justify-content:center;
+}
+#ai-modal.show{display:flex;}
+.mbk{position:absolute;inset:0;background:rgba(0,0,0,.3);}
+.mwin{
+  position:relative;z-index:1;
+  background:#d4d0c8;
+  border:2px solid;border-color:#fff #404040 #404040 #fff;
+  box-shadow:4px 4px 10px rgba(0,0,0,.5);
+  width:640px;
+  animation:mp .18s ease;
+}
+@keyframes mp{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.mtitle{
+  height:20px;
+  background:linear-gradient(90deg,#08246a,#6a90d0);
+  color:#fff;font-size:13px;font-weight:bold;
+  padding:2px 6px;display:flex;align-items:center;justify-content:space-between;
+}
+.mtitle button{
+  background:#cc3333;color:#fff;
+  border:1px solid;border-color:#ff8888 #881111 #881111 #ff8888;
+  width:16px;height:14px;font-size:9px;cursor:pointer;padding:0;
+}
+.mbody{background:#fff;padding:10px 12px;}
+.ai-src{
+  background:#eaeeff;border:1px solid #99aadd;
+  padding:4px 8px;font-size:11px;color:#334;margin-bottom:8px;
+}
+.sug-hdr{
+  background:#ffeeee;border:1px solid #ffaaaa;
+  padding:4px 8px;font-size:12px;font-weight:bold;color:#880000;
+  margin-bottom:6px;
+}
+.dcard{
+  border:1px solid #aaa;background:#f8f8f8;
+  margin-bottom:4px;cursor:pointer;transition:background .12s;
+}
+.dcard:hover{background:#eef4ff;border-color:#5599cc;}
+.dcard.sel{background:#ddeeff;border:2px solid #2277cc;}
+.dcard-head{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 8px;border-bottom:1px solid #ddd;
+}
+.dcard-head input{width:13px;height:13px;cursor:pointer;flex-shrink:0;}
+.dn{font-size:13px;font-weight:bold;color:#000088;flex:1;}
+.df{font-size:11px;color:#cc0000;font-weight:bold;white-space:nowrap;}
+.drow{
+  display:grid;
+  grid-template-columns:repeat(9,1fr);
+  font-size:11px;padding:3px 8px;border-bottom:1px solid #eee;
+}
+.dcol{text-align:center;}
+.dcol .dl{color:#888;font-size:10px;}
+.dcol .dv{color:#000088;font-weight:bold;}
+.drat{
+  padding:4px 8px 5px;font-size:11.5px;color:#444;
+  background:#f4f4f4;border-top:1px solid #eee;line-height:1.5;
+}
+.mfoot{
+  background:#d4d0c8;border-top:2px solid #808080;
+  padding:5px 10px;display:flex;align-items:center;gap:6px;
+}
+.mfoot .disc{font-size:11px;color:#666;flex:1;}
+.mfbtn{
+  background:#d4d0c8;
+  border:2px solid;border-color:#fff #808080 #808080 #fff;
+  padding:3px 14px;font-size:13px;cursor:pointer;font-family:inherit;
+}
+.mfbtn.apply{
+  background:#1a3a88;color:#fff;
+  border-color:#5577cc #112244 #112244 #5577cc;font-weight:bold;
+}
+
+/* ── Confirm popup ── */
+#cfm{display:none;position:fixed;inset:0;z-index:200;align-items:center;justify-content:center;}
+#cfm.show{display:flex;}
+.cbk{position:absolute;inset:0;background:rgba(0,0,0,.25);}
+.cbox{
+  position:relative;z-index:1;
+  background:#d4d0c8;
+  border:2px solid;border-color:#fff #404040 #404040 #fff;
+  box-shadow:3px 3px 8px rgba(0,0,0,.45);
+  width:420px;
+}
+.ctitle{
+  height:20px;background:linear-gradient(90deg,#1a3a9a,#6688cc);
+  color:#fff;font-size:13px;font-weight:bold;
+  padding:2px 6px;display:flex;align-items:center;justify-content:space-between;
+}
+.ctitle button{
+  background:#cc3333;color:#fff;
+  border:1px solid;border-color:#ff8888 #881111 #881111 #ff8888;
+  width:16px;height:14px;font-size:9px;cursor:pointer;padding:0;
+}
+.cbody{
+  background:#fff;padding:14px 14px 10px;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.cicon{font-size:30px;flex-shrink:0;margin-top:2px;}
+.ctxt{font-size:13px;color:#000;line-height:1.7;}
+.cfoot{
+  background:#d4d0c8;border-top:1px solid #808080;
+  padding:5px 10px;display:flex;justify-content:flex-end;
+}
+.cok{
+  background:#d4d0c8;
+  border:2px solid;border-color:#fff #808080 #808080 #fff;
+  padding:3px 22px;font-size:13px;cursor:pointer;font-family:inherit;
+}
+</style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor msdt:dt="string">&#31070;&#32147;&#20839;&#31185;_&#21570;&#20896;&#23291;</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor>
+<mso:Order msdt:dt="string">30400.0000000000</mso:Order>
+<mso:_activity msdt:dt="string">{&quot;FileActivityType&quot;:&quot;9&quot;,&quot;FileActivityTimeStamp&quot;:&quot;2026-06-13T16:30:44.630Z&quot;,&quot;FileActivityUsersOnPage&quot;:[{&quot;DisplayName&quot;:&quot;&#31070;&#32147;&#20839;&#31185;_&#21570;&#20896;&#23291;&quot;,&quot;Id&quot;:&quot;a808h8@chimei.org.tw&quot;},{&quot;DisplayName&quot;:&quot;&#33126;&#20013;&#39080;&#20013;&#24515;_&#38515;&#33509;&#31481;&quot;,&quot;Id&quot;:&quot;a30725@chimei.org.tw&quot;}],&quot;FileActivityNavigationId&quot;:null}</mso:_activity>
+<mso:_ExtendedDescription msdt:dt="string"></mso:_ExtendedDescription>
+<mso:SharedWithUsers msdt:dt="string"></mso:SharedWithUsers>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author msdt:dt="string">&#31070;&#32147;&#20839;&#31185;_&#21570;&#20896;&#23291;</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author>
+<mso:ComplianceAssetId msdt:dt="string"></mso:ComplianceAssetId>
+<mso:TriggerFlowInfo msdt:dt="string"></mso:TriggerFlowInfo>
+<mso:ContentTypeId msdt:dt="string">0x0101008B4F622D6CC3FD41A5AECD3863273FFB</mso:ContentTypeId>
+<mso:_SourceUrl msdt:dt="string"></mso:_SourceUrl>
+<mso:_SharedFileIndex msdt:dt="string"></mso:_SharedFileIndex>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+<div class="win">
+
+<!-- Titlebar -->
+<div class="titlebar">
+  <span>📋 (奇美醫療財團法人奇美醫院) 住院醫囑系統醫囑開立作業 - 192.168.7.15《登入者：A808H8呂冠嫻》</span>
+  <div class="tb-btns"><span>─</span><span>□</span><span>✕</span></div>
+</div>
+
+<!-- Patient header -->
+<div class="pt-wrap">
+  <div class="pt-row">
+    <div class="pt-cell" style="min-width:84px"><span class="ptl">病歷號</span><span class="ptv">12341234</span></div>
+    <div class="pt-cell" style="min-width:58px"><span class="ptl">病床號</span><span class="ptv">3BI99</span></div>
+    <div class="pt-cell" style="min-width:86px"><span class="ptl">姓名</span><span class="ptv">資訊室測試</span></div>
+    <div class="pt-cell" style="min-width:38px"><span class="ptl">性別</span><span class="ptv">M</span></div>
+    <div class="pt-cell" style="min-width:68px"><span class="ptl">出生日</span><span class="ptv">0841231</span></div>
+    <div class="pt-cell" style="min-width:44px"><span class="ptl">體重</span><span class="ptv">83.5</span></div>
+    <div class="pt-cell" style="min-width:38px"><span class="ptl">身份</span><span class="ptv">&nbsp;</span></div>
+    <div class="pt-cell" style="min-width:74px"><span class="ptl">入院日期</span><span class="ptv">1111125</span></div>
+    <div class="pt-cell" style="min-width:44px"><span class="ptl">時間</span><span class="ptv">1125</span></div>
+    <div class="pt-cell" style="flex:1;min-width:70px"><span class="ptl">預計出院</span><span class="ptv">&nbsp;</span></div>
+    <div class="allergy-grp">
+      <label><input type="checkbox" checked> <span class="red">過敏藥物</span></label>
+      <label><input type="checkbox"> 重大病史</label>
+    </div>
+    <div class="time-grp">
+      <span class="tl">目前時間</span>
+      <span class="tv" id="cur-time">23:38:15</span>
+    </div>
+  </div>
+</div>
+
+<!-- Tab bar -->
+<div class="tabbar">
+  <div class="tab active">藥劑類</div>
+  <div class="tab">檢驗檢查類</div>
+  <div class="tab">處置類</div>
+  <div class="tab">衛材類</div>
+  <div class="tab">化療醫囑軍維護</div>
+  <div class="tab">無自備藥</div>
+</div>
+
+<!-- Body -->
+<div class="body-grid">
+
+  <!-- Left area -->
+  <div class="left-area">
+
+    <!-- Column header -->
+    <div class="col-hdr">
+      <div class="ch name-hdr" id="drug-name-hdr">&nbsp;</div>
+      <div class="ch" style="width:60px;box-sizing:border-box">劑量</div>
+      <div class="ch" style="width:44px;box-sizing:border-box">單位</div>
+      <div class="ch" style="width:50px;box-sizing:border-box">頻次</div>
+      <div class="ch" style="width:50px;box-sizing:border-box">時/地</div>
+      <div class="ch" style="width:50px;box-sizing:border-box">途徑</div>
+      <div class="ch" style="width:32px;box-sizing:border-box">天</div>
+      <div class="ch" style="width:60px;box-sizing:border-box">總量</div>
+      <div class="ch" style="width:44px;box-sizing:border-box">單位</div>
+      <div class="ch" style="width:80px;box-sizing:border-box">開始日</div>
+      <div class="ch" style="width:90px;box-sizing:border-box">自訂時間</div>
+      <div class="ch" style="font-size:10px;line-height:1.1;width:34px;box-sizing:border-box">指示<br>說明</div>
+      <div class="ch liquid" style="width:36px;box-sizing:border-box">輸液</div>
+    </div>
+
+    <!-- Order list -->
+    <div class="order-list" id="order-list"></div>
+
+    <!-- Bottom rows -->
+    <div class="bottom-row1">
+      <button class="tbtn dkgreen">藥號藥名排序</button>
+      <button class="tbtn yellow">A+奇抗菌</button>
+    </div>
+
+    <div class="bottom-row2">
+      <button class="tbtn pink">Medispan</button>
+      <button class="tbtn">疼痛處理計畫</button>
+      <button class="tbtn">解毒劑</button>
+      <button class="tbtn">抗生素 Daily Cost</button>
+      <button class="tbtn">CPCR記錄</button>
+      <button class="tbtn">會診系統</button>
+      <button class="tbtn teal">交互作用</button>
+      <button class="tbtn">PCT</button>
+      <div class="calc-cluster">
+        <span style="font-size:12px">計</span>
+        <button class="tbtn" style="font-size:11px">抗生素會診查詢</button>
+        <button class="tbtn" style="font-size:11px">開立抗生素說明</button>
+      </div>
+    </div>
+
+    <div class="bottom-row3">
+      <span style="color:#cc0000;font-size:14px;font-weight:bold;">指示說明</span>
+    </div>
+    <div class="bottom-row4">
+      <label><input type="checkbox"> 藥品特定輸送地點選擇</label>
+      <label><input type="checkbox"> 藥品攜回/續用OrderSheet不列印</label>
+      <label><input type="checkbox"> 顯示自費藥價</label>
+    </div>
+
+  </div><!-- /left-area -->
+
+  <!-- Right sidebar: 2 columns matching screenshot -->
+  <div class="right-sb">
+    <!-- 第一列：全選(左) 新增(右) -->
+    <div class="rsb blue">全選</div>
+    <div class="rsb">新增</div>
+
+    <!-- 處方 | 刪除 -->
+    <div class="rsb blue">處方</div>
+    <div class="rsb red">刪除</div>
+
+    <!-- 處方搜尋 | 清除 -->
+    <div class="rsb blue" style="font-size:12px">處方<br>搜尋</div>
+    <div class="rsb">清除</div>
+
+    <!-- 藥典 | D.C. -->
+    <div class="rsb blue">藥典</div>
+    <div class="rsb">D.C.</div>
+
+    <!-- 仿單 | F2代號 -->
+    <div class="rsb blue">仿單</div>
+    <div class="rsb" style="font-size:12px">F2:代號</div>
+
+    <!-- 抗生素續用 | ReNew -->
+    <div class="rsb blue" style="font-size:11px">抗生<br>素續<br>用</div>
+    <div class="rsb">ReNew</div>
+
+    <!-- TPN | 複製 -->
+    <div class="rsb blue">TPN</div>
+    <div class="rsb">複製</div>
+
+    <!-- TDM | 巨集 -->
+    <div class="rsb blue">TDM</div>
+    <div class="rsb">巨集</div>
+
+    <!-- AMG | 巨集維護+開帶入巨集 -->
+    <div class="rsb blue">AMG</div>
+    <div style="display:flex;gap:1px;">
+      <div class="rsb" style="font-size:10px;flex:1;padding:1px 0;">巨星<br>雄護</div>
+      <div class="rsb" style="font-size:10px;flex:1;padding:1px 0;">開帶<br>入巨<br>集</div>
+    </div>
+
+    <!-- 自費 | 暫存區 -->
+    <div class="rsb blue">自費</div>
+    <div class="rsb">暫存區</div>
+
+    <!-- 申報表單 | 查閱 -->
+    <div class="rsb blue" style="font-size:12px">申報<br>表單</div>
+    <div class="rsb">查閱</div>
+
+    <!-- 身高體重 | 過敏 -->
+    <div class="rsb red" style="font-size:12px">身高<br>體重</div>
+    <div class="rsb red">過敏</div>
+
+    <!-- 藥品不良事件通報 (span2) -->
+    <div class="rsb bad span2">藥品不良<br>事件通報</div>
+
+    <!-- 申報表單 | 取消 -->
+    <div class="rsb" style="font-size:12px">申報<br>表單</div>
+    <div class="rsb">取消</div>
+  </div>
+
+</div><!-- /body-grid -->
+
+<!-- Nav bar -->
+<div class="nav-bar">
+  <!-- 上排：病摘 查詢 其他 列印 OS 病人 查詢2 -->
+  <div class="nav-row" style="gap:0;padding-left:120px;">
+    <button class="nbtn">病摘</button>
+    <button class="nbtn">查詢</button>
+    <button class="nbtn">其他</button>
+    <button class="nbtn">列印</button>
+    <button class="nbtn" style="color:#000">OS</button>
+    <button class="nbtn">病人</button>
+    <button class="nbtn">查詢2</button>
+  </div>
+  <!-- 下排：自備藥物 預覽 | [智腦先風] 健保雲端 確認 -->
+  <div class="nav-row" style="gap:0;padding-left:200px;">
+    <button class="nbtn dbl">自備<br>藥物</button>
+    <button class="nbtn dbl">預覽</button>
+    <div style="flex:1"></div>
+    <!-- ★ 智腦先風 AI 閃爍按鈕（門診用藥位置）★ -->
+    <button class="ai-btn" id="ai-btn" onclick="openModal()">
+      🧠 智腦先風
+      <span class="dot" id="ai-dot"></span>
+    </button>
+    <button class="nbtn red" style="padding:4px 14px;font-size:15px;">健保雲端</button>
+    <button class="nbtn red">確認</button>
+  </div>
+</div>
+
+</div><!-- /win -->
+
+<!-- AI Modal -->
+<div id="ai-modal">
+  <div class="mbk" onclick="closeModal()"></div>
+  <div class="mwin">
+    <div class="mtitle">
+      🧠 智腦先風 · 中風處置建議 ── 缺漏用藥提示
+      <button onclick="closeModal()">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="ai-src">🔍　每日自動掃描 ｜ 分析時間：2026-03-15 06:00:02 ｜ 依據：HIS 用藥紀錄 / 中風診斷 / 病史 ｜ 版本：v2.3.1</div>
+      <div class="sug-hdr">⚠️ 偵測到缺漏用藥 1 項 ── 請審視後選擇是否代入醫囑</div>
+      <div class="dcard" id="dc-asp" onclick="toggleCard()">
+        <div class="dcard-head">
+          <input type="checkbox" id="chk-asp" onclick="event.stopPropagation();toggleCard()">
+          <span class="dn">Aspirin 腸溶膠囊 100mg（Bokey）　藥號：23A113</span>
+          <span class="df">🔴 應開未開 ── 抗血小板藥物</span>
+        </div>
+        <div class="drow">
+          <div class="dcol"><div class="dl">劑量</div><div class="dv">1.00</div></div>
+          <div class="dcol"><div class="dl">單位</div><div class="dv">CP</div></div>
+          <div class="dcol"><div class="dl">頻次</div><div class="dv">QD</div></div>
+          <div class="dcol"><div class="dl">時/地</div><div class="dv"></div></div>
+          <div class="dcol"><div class="dl">途徑</div><div class="dv">PO</div></div>
+          <div class="dcol"><div class="dl">天</div><div class="dv">7</div></div>
+          <div class="dcol"><div class="dl">總量</div><div class="dv">7.0</div></div>
+          <div class="dcol"><div class="dl">開始日</div><div class="dv">1150315</div></div>
+          <div class="dcol"><div class="dl">結束日</div><div class="dv">1150321</div></div>
+        </div>
+        <div class="drat">📋 <b>判讀依據：</b>病人診斷急性缺血性腦中風（AIS），目前醫囑中未見抗血小板藥物。依 AHA/ASA 指引，非心因性栓塞中風應於發病後 24–48 小時內啟動 Aspirin 100mg QD。HIS 用藥紀錄中無 Aspirin 或其他抗血小板藥物。</div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <span class="disc">⚠️ 本 AI 建議僅供臨床決策輔助參考，最終醫囑由主治醫師決定。</span>
+      <button class="mfbtn" onclick="closeModal()">關閉</button>
+      <button class="mfbtn apply" onclick="applyDrug()">代入醫囑</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm popup -->
+<div id="cfm">
+  <div class="cbk"></div>
+  <div class="cbox">
+    <div class="ctitle">
+      請注意!!
+      <button onclick="closeCfm()">✕</button>
+    </div>
+    <div class="cbody">
+      <div class="cicon">ℹ️</div>
+      <div class="ctxt">
+        注意!! 此病人<br><br>
+        <b>智腦先風 AI 建議已代入醫囑：</b><br>
+        Aspirin腸溶膠囊 100mg（Bokey）QD PO 7天<br><br>
+        請醫師確認後按「確認」完成開立。<br>
+        <span style="color:#888;font-size:11px">代入時間：2026-03-15　06:01:47</span>
+      </div>
+    </div>
+    <div class="cfoot">
+      <button class="cok" onclick="closeCfm()">確定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Time
+function tick(){
+  const n=new Date();
+  document.getElementById('cur-time').textContent=
+    String(n.getHours()).padStart(2,'0')+':'+
+    String(n.getMinutes()).padStart(2,'0')+':'+
+    String(n.getSeconds()).padStart(2,'0');
+}
+tick();setInterval(tick,1000);
+
+// Order list
+let orders=[];
+function renderOrders(){
+  const el=document.getElementById('order-list');
+  if(!orders.length){el.innerHTML='<div style="padding:6px 4px;color:#ccc;font-size:12px">&nbsp;</div>';return;}
+  el.innerHTML=orders.map(r=>`
+    <div class="order-row sel">
+      <div class="oc nm">${r.name}</div>
+      <div class="oc w52" style="text-align:right">${r.dose}</div>
+      <div class="oc w40">${r.unit}</div>
+      <div class="oc w46">${r.freq}</div>
+      <div class="oc w46"></div>
+      <div class="oc w46">${r.route}</div>
+      <div class="oc w28">${r.days}</div>
+      <div class="oc w52">${r.total}</div>
+      <div class="oc w40">${r.tunit}</div>
+      <div class="oc w70">${r.start}</div>
+      <div class="oc w80">${r.end}</div>
+    </div>`).join('');
+}
+renderOrders();
+
+function openModal(){document.getElementById('ai-modal').classList.add('show');}
+function closeModal(){document.getElementById('ai-modal').classList.remove('show');}
+
+function toggleCard(){
+  const c=document.getElementById('dc-asp');
+  const k=document.getElementById('chk-asp');
+  k.checked=c.classList.toggle('sel');
+}
+
+function applyDrug(){
+  const k=document.getElementById('chk-asp');
+  if(!k.checked){document.getElementById('dc-asp').classList.add('sel');k.checked=true;}
+  closeModal();
+  orders=[{name:'Aspirin腸溶膠囊.',dose:'1.00',unit:'CP',freq:'QD',route:'PO',days:'7',total:'7.0',tunit:'CP',start:'1150315',end:'1150321 U'}];
+  renderOrders();
+  document.getElementById('drug-name-hdr').textContent='Bokey(100mg)膠囊';
+  const btn=document.getElementById('ai-btn');
+  btn.classList.add('done');
+  btn.innerHTML='✅ 智腦先風 <span class="dot" style="background:#44cc55;animation:none;"></span>';
+  document.getElementById('cfm').classList.add('show');
+}
+function closeCfm(){document.getElementById('cfm').classList.remove('show');}
+</script>
+</body>
+</html>
